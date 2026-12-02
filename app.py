@@ -227,7 +227,7 @@ if uploaded_file:
                                     ):
                                         st.write(chunks[index])
 
-                            except Exception as e:
+                             Exception as e:
     st.error(f"Gemini API error: {e}")
 
                 with tab2:
