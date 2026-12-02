@@ -62,16 +62,31 @@ if uploaded_file:
                 try:
                     client = genai.Client(api_key=api_key)
 
-                    prompt = f"""
-                    Answer the question using only the context below.
-                    If the answer is not available, say so.
+               prompt = f"""
+You are an intelligent AI Document Assistant.
 
-                    Context:
-                    {context}
+Your task is to answer the user's question
+based only on the provided document context.
 
-                    Question:
-                    {question}
-                    """
+Instructions:
+1. Understand the question carefully.
+2. Find relevant information from the context.
+3. Give clear, accurate and simple answers.
+4. Do not make up information.
+5. If the answer is not in the document,
+   clearly say that it is not available.
+6. Use bullet points when helpful.
+
+Document Context:
+{context}
+
+User Question:
+{question}
+
+Answer:
+"""   
+
+                    
 
                     response = client.models.generate_content(
                         model="gemini-2.5-flash",
