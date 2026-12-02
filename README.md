@@ -1,33 +1,60 @@
-# Chat With Your Documents 📚
+📚 AI-Powered Document Assistant
 
-## Project Overview
-This project is a Retrieval-Augmented Generation (RAG) based document question-answering system.
+An intelligent document assistant built using Python, Streamlit, Google Gemini API, and Retrieval-Augmented Generation (RAG).
 
-Users can upload PDF or TXT documents and ask questions based on the uploaded content.
+🚀 Project Overview
 
-## Features
-- Upload PDF and TXT documents.
-- Extract text from documents.
-- Split text into smaller chunks.
-- Find relevant information using TF-IDF similarity.
-- Generate answers using Google Gemini AI.
+This application allows users to upload PDF or TXT documents, ask questions about their content, and generate AI-powered summaries.
 
-## Technologies Used
+✨ Features
+
+- PDF and TXT document upload
+- Automatic text extraction
+- Text chunking
+- TF-IDF-based document retrieval
+- Cosine similarity search
+- Gemini AI question answering
+- Automatic document summarization
+- Retrieved source sections
+
+🛠️ Technologies Used
+
 - Python
 - Streamlit
 - Google Gemini API
 - PyPDF
 - Scikit-learn
 
-## How to Run
+🏗️ Architecture
 
-1. Install the required packages:
-   pip install -r requirements.txt
+The application follows this workflow:
 
-2. Run the application:
-   streamlit run app.py
+User → Streamlit → Document Processing → Text Chunking → TF-IDF Retrieval → Gemini API → AI Response
 
-3. Upload a document and ask questions.
+See "ARCHITECTURE.md" (ARCHITECTURE.md) for detailed documentation.
 
-## Author
-Sindhu Singh
+▶️ Run Locally
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+Run the application:
+
+streamlit run app.py
+
+Enter your Gemini API key in the application settings.
+
+🌐 Live Application
+
+Add your deployed Streamlit application URL here.
+
+👩‍💻 Developer
+
+Sindhu
+
+📌 Conclusion
+
+This project demonstrates the integration of document processing, information retrieval, and generative AI to create an intelligent document assistant.
+
+#Python #GenerativeAI #GeminiAI #Streamlit #RAG #ArtificialIntelligence
