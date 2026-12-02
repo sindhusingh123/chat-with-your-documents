@@ -4,7 +4,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from google import genai
 
-# ---------------- PAGE CONFIGURATION ----------------
+
+# =====================================
+# 1. PAGE CONFIGURATION
+# =====================================
 
 st.set_page_config(
     page_title="AI Document Assistant",
@@ -13,12 +16,16 @@ st.set_page_config(
 )
 
 st.title("📚 AI-Powered Document Assistant")
+
 st.write(
-    "Upload your documents, ask questions, "
-    "generate summaries and get AI-powered answers."
+    "Upload your PDF or TXT document, ask questions "
+    "and generate summaries using Artificial Intelligence."
 )
 
-# ---------------- SIDEBAR ----------------
+
+# =====================================
+# 2. SIDEBAR SETTINGS
+# =====================================
 
 st.sidebar.title("⚙️ Settings")
 
@@ -28,47 +35,76 @@ api_key = st.sidebar.text_input(
 )
 
 st.sidebar.info(
-    "Your AI assistant uses Gemini API, "
-    "prompt engineering and RAG."
+    "Powered by Google Gemini API, "
+    "Prompt Engineering and RAG."
 )
 
-# ---------------- DOCUMENT UPLOAD ----------------
+
+# =====================================
+# 3. DOCUMENT UPLOAD
+# =====================================
 
 uploaded_file = st.file_uploader(
     "📄 Upload your PDF or TXT document",
     type=["pdf", "txt"]
 )
 
-# ---------------- READ DOCUMENT ----------------
+
+# =====================================
+# 4. READ DOCUMENT
+# =====================================
 
 def read_document(file):
+
     if file.name.lower().endswith(".pdf"):
+
         reader = PdfReader(file)
 
-        return "\n".join(
+        text = "\n".join(
             page.extract_text() or ""
             for page in reader.pages
         )
+
+        return text
 
     return file.getvalue().decode(
         "utf-8",
         errors="ignore"
     )
 
-# ---------------- TEXT CHUNKING ----------------
+
+# =====================================
+# 5. TEXT CHUNKING
+# =====================================
 
 def chunk_text(text, size=150):
+
     words = text.split()
 
-    return [
+    chunks = [
         " ".join(words[i:i + size])
         for i in range(0, len(words), size)
     ]
 
-# ---------------- RAG RETRIEVAL ----------------
+    return [
+        chunk for chunk in chunks if chunk.strip()
+    ]
 
-def retrieve_context(question, chunks, vectorizer, vectors):
-    query_vector = vectorizer.transform([question])
+
+# =====================================
+# 6. RAG DOCUMENT RETRIEVAL
+# =====================================
+
+def retrieve_context(
+    question,
+    chunks,
+    vectorizer,
+    vectors
+):
+
+    query_vector = vectorizer.transform(
+        [question]
+    )
 
     scores = cosine_similarity(
         query_vector,
@@ -83,97 +119,158 @@ def retrieve_context(question, chunks, vectorizer, vectors):
 
     return context, top_indices
 
-# ---------------- GEMINI AI ----------------
 
-def generate_answer(client, context, question):
+# =====================================
+# 7. GEMINI AI ANSWER GENERATION
+# =====================================
+
+def generate_answer(
+    client,
+    context,
+    question
+):
 
     prompt = f"""
-    You are an intelligent AI Document Assistant.
+You are an intelligent AI Document Assistant.
 
-    Answer the user's question using only
-    the provided document context.
+Answer the user's question using only the
+information provided in the document context.
 
-    Instructions:
-    1. Understand the question carefully.
-    2. Give clear and accurate answers.
-    3. Use simple language.
-    4. Do not invent information.
-    5. If the answer is unavailable,
-       clearly mention that.
-    6. Use bullet points when useful.
+Instructions:
 
-    Document Context:
-    {context}
+1. Understand the question carefully.
+2. Give clear and accurate answers.
+3. Use simple language.
+4. Use bullet points when helpful.
+5. Do not invent information.
+6. If the answer is unavailable in the
+   document, clearly mention that.
 
-    User Question:
-    {question}
+DOCUMENT CONTEXT:
 
-    Answer:
-    """
+{context}
+
+USER QUESTION:
+
+{question}
+
+ANSWER:
+"""
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt
     )
 
+    if not response.text:
+        raise ValueError(
+            "Gemini returned an empty response."
+        )
+
     return response.text
 
-# ---------------- AI TOOLS ----------------
+
+# =====================================
+# 8. DOCUMENT SUMMARIZATION TOOL
+# =====================================
 
 def summarize_document(client, text):
 
     prompt = f"""
-    Summarize the following document.
+You are an AI Document Summarization Assistant.
 
-    Provide:
-    1. Main topic
-    2. Important points
-    3. Key information
-    4. Conclusion
+Summarize the following document.
 
-    Document:
-    {text[:20000]}
-    """
+Include:
+
+1. Main topic
+2. Important points
+3. Key information
+4. Conclusion
+
+Use simple and understandable language.
+
+DOCUMENT:
+
+{text[:20000]}
+"""
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt
     )
 
+    if not response.text:
+        raise ValueError(
+            "Gemini returned an empty summary."
+        )
+
     return response.text
 
-# ---------------- MAIN APPLICATION ----------------
+
+# =====================================
+# 9. MAIN APPLICATION
+# =====================================
 
 if uploaded_file:
 
     try:
-        document_text = read_document(uploaded_file)
+
+        document_text = read_document(
+            uploaded_file
+        )
 
         if not document_text.strip():
-            st.error("No readable text found in this document.")
+
+            st.error(
+                "No readable text found in this document."
+            )
 
         else:
-            st.success("✅ Document uploaded successfully!")
+
+            st.success(
+                "✅ Document uploaded successfully!"
+            )
 
             chunks = chunk_text(document_text)
 
             if not chunks:
-                st.warning("No text chunks found.")
+
+                st.warning(
+                    "No document sections found."
+                )
 
             else:
-                vectorizer = TfidfVectorizer()
-                vectors = vectorizer.fit_transform(chunks)
 
                 st.info(
-                    f"Document processed into {len(chunks)} sections."
+                    f"Document processed into "
+                    f"{len(chunks)} sections."
                 )
+
+                # Prepare document search
+
+                vectorizer = TfidfVectorizer()
+
+                vectors = vectorizer.fit_transform(
+                    chunks
+                )
+
+                # Create two application tabs
 
                 tab1, tab2 = st.tabs([
                     "💬 Ask Questions",
                     "📝 Summarize Document"
                 ])
 
+                # =================================
+                # 10. QUESTION ANSWERING
+                # =================================
+
                 with tab1:
+
+                    st.subheader(
+                        "💬 Ask Your Document"
+                    )
 
                     question = st.text_input(
                         "Ask a question about your document:"
@@ -182,36 +279,48 @@ if uploaded_file:
                     if st.button("Get AI Answer"):
 
                         if not question.strip():
-                            st.warning("Please enter a question.")
 
-                        elif not api_key:
+                            st.warning(
+                                "Please enter a question."
+                            )
+
+                        elif not api_key.strip():
+
                             st.warning(
                                 "Please enter your Gemini API key."
                             )
 
                         else:
+
                             try:
+
                                 client = genai.Client(
-                                    api_key=api_key
+                                    api_key=api_key.strip()
                                 )
 
-                                context, top_indices = retrieve_context(
-                                    question,
-                                    chunks,
-                                    vectorizer,
-                                    vectors
+                                context, top_indices = (
+                                    retrieve_context(
+                                        question,
+                                        chunks,
+                                        vectorizer,
+                                        vectors
+                                    )
                                 )
 
                                 with st.spinner(
                                     "AI is analyzing your document..."
                                 ):
+
                                     answer = generate_answer(
                                         client,
                                         context,
                                         question
                                     )
 
-                                st.subheader("💡 AI Answer")
+                                st.subheader(
+                                    "💡 AI Answer"
+                                )
+
                                 st.write(answer)
 
                                 st.subheader(
@@ -222,62 +331,84 @@ if uploaded_file:
                                     top_indices,
                                     start=1
                                 ):
+
                                     with st.expander(
                                         f"Source Section {i}"
                                     ):
-                                        st.write(chunks[index])
 
-                             Exception as e:
-    st.error(f"Gemini API error: {e}")
+                                        st.write(
+                                            chunks[index]
+                                        )
+
+                            except Exception as e:
+
+                                st.error(
+                                    f"Gemini API error: {e}"
+                                )
+
+                # =================================
+                # 11. DOCUMENT SUMMARIZATION
+                # =================================
 
                 with tab2:
 
-                    if st.button("Generate Summary"):
+                    st.subheader(
+                        "📝 Document Summary"
+                    )
 
-                        if not api_key:
+                    if st.button(
+                        "Generate Summary"
+                    ):
+
+                        if not api_key.strip():
+
                             st.warning(
                                 "Please enter your Gemini API key."
                             )
 
                         else:
+
                             try:
+
                                 client = genai.Client(
-                                    api_key=api_key
+                                    api_key=api_key.strip()
                                 )
 
                                 with st.spinner(
                                     "Generating document summary..."
                                 ):
+
                                     summary = summarize_document(
                                         client,
                                         document_text
                                     )
 
-                                st.subheader("📝 Document Summary")
-                                st.write(summary)
-
-                            except Exception:
-                                st.error(
-                                    "Unable to generate summary. "
-                                    "Please check your API key."
+                                st.subheader(
+                                    "📚 Summary Results"
                                 )
 
-    except Exception:
+                                st.write(summary)
+
+                            except Exception as e:
+
+                                st.error(
+                                    f"Gemini API error: {e}"
+                                )
+
+    except Exception as e:
+
         st.error(
-            "Unable to process this document. "
-            "Please check the file and try again."
+            f"Document processing error: {e}"
         )
 
-else:
-    st.info(
-        "👆 Upload a PDF or TXT document to get started."
-    )
 
-# ---------------- FOOTER ----------------
+# =====================================
+# 12. FOOTER
+# =====================================
 
 st.divider()
 
 st.caption(
-    "Built with Python, Streamlit, Google Gemini API "
-    "and Retrieval-Augmented Generation (RAG)."
+    "AI-Powered Document Assistant | "
+    "Python | Streamlit | Google Gemini | RAG"
 )
