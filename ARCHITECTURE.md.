@@ -1,0 +1,74 @@
+AI-Powered Document Assistant
+
+System Architecture and Technical Documentation
+
+1. Introduction
+
+The AI-Powered Document Assistant is a web-based application developed using Python and Streamlit. It allows users to upload PDF and TXT documents, ask questions, and generate summaries using Google Gemini AI.
+
+2. System Architecture
+
+The system consists of the following major components:
+
+1. User Interface – Streamlit provides the interface for document uploads and questions.
+2. Document Processing – PyPDF extracts text from PDF files, while TXT files are decoded directly.
+3. Text Chunking – The document is divided into smaller sections of 150 words.
+4. Document Retrieval – TF-IDF converts text into numerical vectors.
+5. Similarity Search – Cosine similarity identifies the three most relevant document sections.
+6. Gemini AI Integration – Google Gemini API generates answers and summaries.
+7. Output Module – Displays the generated answers and summaries to users.
+
+3. Technologies Used
+
+- Python
+- Streamlit
+- Google Gemini API
+- PyPDF
+- Scikit-learn
+- TF-IDF Vectorizer
+- Cosine Similarity
+
+4. Working Process
+
+Step 1: Document Upload
+The user uploads a PDF or TXT document.
+
+Step 2: Text Extraction
+The application extracts readable text from the uploaded document.
+
+Step 3: Text Chunking
+The extracted text is divided into smaller sections for efficient processing.
+
+Step 4: Information Retrieval
+TF-IDF and cosine similarity identify relevant sections based on the user's question.
+
+Step 5: AI Processing
+The retrieved document context and user question are sent to Google Gemini API.
+
+Step 6: Answer Generation
+Gemini generates an answer based on the retrieved context.
+
+Step 7: Document Summarization
+The summarization feature sends up to the first 20,000 characters of the document to Gemini to generate a summary.
+
+5. Main Features
+
+- PDF and TXT document upload.
+- Automatic text extraction.
+- Intelligent document retrieval.
+- AI-powered question answering.
+- Automatic document summarization.
+- Source section display.
+- User-friendly Streamlit interface.
+
+6. Retrieval-Augmented Generation (RAG)
+
+The project implements a basic RAG workflow. It retrieves relevant document sections using TF-IDF and cosine similarity and provides the retrieved context to Gemini for answer generation.
+
+7. Expected Results
+
+The application successfully processes supported documents, retrieves relevant information, answers user questions, and generates understandable document summaries.
+
+8. Conclusion
+
+The AI-Powered Document Assistant demonstrates how Python, information retrieval, and generative AI can be integrated to build a useful document-based question-answering application.
