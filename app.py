@@ -227,11 +227,8 @@ if uploaded_file:
                                     ):
                                         st.write(chunks[index])
 
-                            except Exception:
-                                st.error(
-                                    "Unable to generate an answer. "
-                                    "Check your API key and try again."
-                                )
+                            except Exception as e:
+    st.error(f"Gemini API error: {e}")
 
                 with tab2:
 
